@@ -19,106 +19,41 @@
 # You should have received a copy of the GNU General Public License
 # along with this program; if not, see <http://www.gnu.org/licenses/>.
 ############################################################################
-#----------------------------------------------------------------------------
-# Plugins
-#----------------------------------------------------------------------------
-import PyTango
-from Lima import Core
-from Lima import Ueye as UeyeModule
-from Lima.Server import AttrHelper
+from tango import DevState
+from tango.server import Device, command, device_property
 
-class Ueye(PyTango.Device_4Impl):
+from lima import core
+from lima import ueye as UeyeModule
+from lima.server import AttrHelper
 
-    Core.DEB_CLASS(Core.DebModApplication, 'LimaCCDs')
 
-#------------------------------------------------------------------
-#    Device constructor
-#------------------------------------------------------------------
-    def __init__(self,*args) :
-        PyTango.Device_4Impl.__init__(self,*args)
+class Ueye(Device):
+    core.DEB_CLASS(core.DebModule.DebModApplication, "LimaCCDs")
 
-        self.init_device()
+    address = device_property(dtype=str, default_value="0", doc="camera id")
 
-        self.__Attribute2FunctionBase = {
-                                         }
-
-#------------------------------------------------------------------
-#    Device destructor
-#------------------------------------------------------------------
-    def delete_device(self):
-        pass
-
-#------------------------------------------------------------------
-#    Device initialization
-#------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @core.DEB_MEMBER_FUNCT
     def init_device(self):
-        self.set_state(PyTango.DevState.ON)
-        self.get_device_properties(self.get_device_class())
+        Device.init_device(self)
+        self.set_state(DevState.ON)
 
-#------------------------------------------------------------------
-#    getAttrStringValueList command:
-#
-#    Description: return a list of authorized values if any
-#    argout: DevVarStringArray   
-#------------------------------------------------------------------
-    @Core.DEB_MEMBER_FUNCT
+    @command(dtype_in=str, dtype_out=(str,))
+    @core.DEB_MEMBER_FUNCT
     def getAttrStringValueList(self, attr_name):
-        #use AttrHelper
         return AttrHelper.get_attr_string_value_list(self, attr_name)
-#==================================================================
-#
-#    Ueye read/write attribute methods
-#
-#==================================================================
-    def __getattr__(self,name) :
-        #use AttrHelper
-        return AttrHelper.get_attr_4u(self,name,_UeyeInterface)
 
 
-#==================================================================
-#
-#    UeyeClass class definition
-#
-#==================================================================
-class UeyeClass(PyTango.DeviceClass):
-
-    class_property_list = {}
-
-    device_property_list = {
-        'address':
-        [PyTango.DevString,
-         "Video device path","0"],
-        }
-
-    cmd_list = {
-        'getAttrStringValueList':
-        [[PyTango.DevString, "Attribute name"],
-         [PyTango.DevVarStringArray, "Authorized String value list"]],
-        }
-
-    attr_list = {
-        }
-
-    def __init__(self,name) :
-        PyTango.DeviceClass.__init__(self,name)
-        self.set_type(name)
-
-#----------------------------------------------------------------------------
-# Plugins
-#----------------------------------------------------------------------------
+_UeyeCamera = None
 _UeyeInterface = None
 
 
-def get_control(address="0", **keys) :
-    global _UeyeInterface
+def get_control(address="0", **keys):
+    global _UeyeCamera, _UeyeInterface
     if _UeyeInterface is None:
-        ueye = UeyeModule.Camera(int(address))
-        _UeyeInterface = UeyeModule.Interface(ueye)
-        _UeyeInterface._ref_interface = ueye
-    return Core.CtControl(_UeyeInterface)
+        _UeyeCamera = UeyeModule.Camera(int(address))
+        _UeyeInterface = UeyeModule.Interface(_UeyeCamera)
+    return core.CtControl(_UeyeInterface)
 
 
 def get_tango_specific_class_n_device():
-    return UeyeClass,Ueye
-
+    return Ueye.TangoClassClass, Ueye
