@@ -91,16 +91,16 @@ A python code example  for testing your camera:
 
 .. code-block:: python
 
-  from Lima import Ueye
-  from lima import Core
+  import time
+  from lima import core, ueye
 
   #-----------------+
   #                 |
   #                 v the video address
-  cam = Ueye.Camera(0)
+  cam = ueye.Camera(0)
 
-  hwint = Ueye.Interface(cam)
-  ct = Core.CtControl(hwint)
+  hwint = ueye.Interface(cam)
+  ct = core.CtControl(hwint)
 
   acq = ct.acquisition()
 
@@ -109,7 +109,7 @@ A python code example  for testing your camera:
   #
 
   video=ct.video()
-  video.setMode(Core.YUV422)
+  video.setMode(core.VideoMode.YUV422)
   video.setExposure(0.1)
   video.startLive()
   video.stopLive()
@@ -125,13 +125,13 @@ A python code example  for testing your camera:
   pars=saving.getParameters()
   pars.directory='/buffer/lcb18012/opisg/test_lima'
   pars.prefix='test1_'
-  pars.suffix='.edf'
-  pars.fileFormat=Core.CtSaving.TIFF
-  pars.savingMode=Core.CtSaving.AutoFrame
+  pars.suffix='.tiff'
+  pars.fileFormat=core.CtSaving.FileFormat.TIFFFormat
+  pars.savingMode=core.CtSaving.SavingMode.AutoFrame
   saving.setParameters(pars)
 
   acq.setAcqExpoTime(0.1)
-  acq.setNbImages(10)
+  acq.setAcqNbFrames(10)
   ct.prepareAcq()
   ct.startAcq()
 
