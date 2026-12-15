@@ -18,12 +18,14 @@ build:
 
 requirements:
   build:
+    - ninja
     - cmake
     - git
     - lima-core
   run:
-    - lima-tango-server
-    - lima-camera-ueye
+    - python
+    - lima-tango-server >=1.13.0
+    - lima-camera-ueye {{ version }}
 
 about:
   home: https://github.com/esrf-bliss/Lima
